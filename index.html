@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Лестница 1300×900 мм — 3D модель и раскрой | МЕТПРОМСНАБ</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; background: #f1f5f9; color: #0f172a; }
+  .app { display: flex; flex-direction: column; height: 100%; width: 100%; }
+  .topbar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 8px; padding: 8px 12px; background: #ffffff; border-bottom: 1px solid #cbd5e1; z-index: 10;
+  }
+  .brand { display: flex; flex-direction: column; }
+  .brand b { font-size: 14px; color: #0f172a; }
+  .brand span { font-size: 11.5px; color: #475569; }
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .btn-primary {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 6px 11px; border-radius: 7px; font-size: 12.5px; font-weight: 600;
+    text-decoration: none; background: #2563eb; color: #ffffff; border: 1px solid #1d4ed8;
+  }
+  .btn-primary:hover { background: #1d4ed8; }
+  .btn-sec {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 6px 10px; border-radius: 7px; font-size: 12.5px; font-weight: 600;
+    text-decoration: none; background: #f8fafc; color: #1e293b; border: 1px solid #cbd5e1;
+  }
+  .btn-sec:hover { background: #e2e8f0; }
+  .controls {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 6px; padding: 6px 12px; background: #f8fafc; border-bottom: 1px solid #e2e8f0; font-size: 12px;
+  }
+  .views { display: flex; gap: 5px; overflow-x: auto; white-space: nowrap; }
+  .vbtn {
+    padding: 5px 10px; border-radius: 6px; border: 1px solid #cbd5e1;
+    background: #ffffff; color: #475569; font: inherit; font-weight: 500; cursor: pointer;
+  }
+  .vbtn.active { background: #1e293b; color: #ffffff; border-color: #1e293b; }
+  .toggles { display: flex; align-items: center; gap: 12px; color: #334155; }
+  .toggles label { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; }
+  #wrap { position: relative; flex: 1; min-height: 0; width: 100%; background: #eef2f6; overflow: hidden; }
+  #gl { width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+  #gl.dragging { cursor: grabbing; }
+  #labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+  .dim-tag {
+    position: absolute; transform: translate(-50%, -50%);
+    padding: 2px 7px; border-radius: 5px; font-size: 12px; font-weight: 600;
+    white-space: nowrap; pointer-events: none;
+    background: rgba(255,255,255,0.95); color: #0f172a;
+    border: 1px solid #94a3b8; box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+  }
+  .dim-tag.accent { border-color: #2563eb; color: #1e3a8a; }
+  .hint {
+    position: absolute; left: 10px; bottom: 10px; font-size: 11.5px; color: #475569;
+    background: rgba(255,255,255,0.88); padding: 4px 8px; border-radius: 6px;
+    border: 1px solid #cbd5e1; pointer-events: none;
+  }
+  .legend {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px;
+    padding: 6px 12px; background: #ffffff; border-top: 1px solid #cbd5e1; font-size: 11.5px; color: #334155;
+  }
+  .legend span { display: inline-flex; align-items: center; gap: 5px; }
+  .sw { width: 11px; height: 11px; border-radius: 2px; border: 1px solid rgba(0,0,0,0.25); display: inline-block; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="brand">
+      <b>ООО «МЕТПРОМСНАБ» — Лестница 1300 × 900 мм</b>
+      <span>6 ступеней 300 × 150 мм · 3 косоура 50×50×3 · 9 опор до земли · поручни ВГП Ду 32×2,8</span>
+    </div>
+    <div class="actions">
+      <a class="btn-primary" href="raskroy.pdf" target="_blank">Скачать раскрой (PDF)</a>
+      <a class="btn-sec" href="raskroy.html" target="_blank">Карта раскроя (печать)</a>
+    </div>
+  </div>
+  <div class="controls">
+    <div class="views">
+      <button data-view="iso" class="vbtn active">Изометрия</button>
+      <button data-view="frame" class="vbtn">Каркас (3 косоура)</button>
+      <button data-view="side" class="vbtn">Сбоку (300×150)</button>
+      <button data-view="front" class="vbtn">Спереди (1300)</button>
+    </div>
+    <div class="toggles">
+      <label><input id="chkDeck" type="checkbox" checked>Настил</label>
+      <label><input id="chkPorch" type="checkbox" checked>Крыльцо</label>
+      <label><input id="chkDims" type="checkbox" checked>Размеры</label>
+    </div>
+  </div>
+  <div id="wrap">
+    <canvas id="gl"></canvas>
+    <div id="labels"></div>
+    <div class="hint">Палец / ЛКМ — вращать · Щипок / Колесо — зум · ПКМ — сдвиг</div>
+  </div>
+  <div class="legend">
+    <span><i class="sw" style="background:#3b82f6"></i>Труба 50×50×3 (3×6 м)</span>
+    <span><i class="sw" style="background:#94a3b8"></i>ВГП Ду 32×2,8 / Ø42,3 (2×6 м)</span>
+    <span><i class="sw" style="background:#d6d3cb"></i>Лист рифл. 4 мм (6 шт. 1196×297)</span>
+    <span><i class="sw" style="background:#ea580c"></i>Уголок 50×50×4 (2×6 м)</span>
+    <span><i class="sw" style="background:#eab308"></i>Полоса 40×4 (2×6 м)</span>
+    <span><i class="sw" style="background:#9333ea"></i>Арматура Ø12 (3×6 м)</span>
+  </div>
+</div>
+<script>
+(function(){
+  'use strict';
+  const add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]];
+  const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]];
+  const mul=(a,s)=>[a[0]*s,a[1]*s,a[2]*s];
+  const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+  const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+  const len=a=>Math.hypot(a[0],a[1],a[2]);
+  const norm=a=>{const l=Math.hypot(a[0],a[1],a[2])||1;return [a[0]/l,a[1]/l,a[2]/l];};
+  const mix=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
+  const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);
+
+  const canvas=document.getElementById('gl');
+  const wrap=document.getElementById('wrap');
+  const gl=canvas.getContext('webgl',{antialias:true,stencil:true})||canvas.getContext('experimental-webgl');
+  if(!gl){wrap.innerHTML='<p class="p-4 text-xs">WebGL недоступен в этом браузере.</p>';return;}
+  const extDeriv=gl.getExtension('OES_standard_derivatives');
+  const PREC=gl.getShaderPrecisionFormat(gl.FRAGMENT_SHADER,gl.HIGH_FLOAT).precision>0?'highp':'mediump';
+
+  const VS=`
+  precision ${PREC} float;
+  attribute vec3 aPos; attribute vec3 aNrm; attribute vec3 aCol; attribute vec3 aBary;
+  uniform mat4 uProj; uniform mat4 uView; uniform vec3 uLightW; uniform float uMode;
+  varying vec3 vCol; varying vec3 vNrm; varying vec3 vBary; varying vec3 vPos;
+  void main(){
+    vec3 p=aPos;
+    if(uMode>1.5){ p.xz-=p.y*(uLightW.xz/uLightW.y); p.y=0.002; }
+    gl_Position=uProj*uView*vec4(p,1.0);
+    vCol=aCol; vNrm=aNrm; vBary=aBary; vPos=aPos;
+  }`;
+  const FS=`
+  ${extDeriv?'#extension GL_OES_standard_derivatives : enable':''}
+  precision ${PREC} float;
+  varying vec3 vCol; varying vec3 vNrm; varying vec3 vBary; varying vec3 vPos;
+  uniform float uMode; uniform float uEdge; uniform float uDeriv; uniform vec3 uL1; uniform vec3 uL2; uniform vec3 uEye;
+  void main(){
+    if(uMode>1.5){ gl_FragColor=vec4(0.05,0.08,0.14,0.22); return; }
+    if(uMode>0.5){ gl_FragColor=vec4(vCol,1.0); return; }
+    vec3 n=normalize(vNrm);
+    float k1=max(dot(n,uL1),0.0), k2=max(dot(n,uL2),0.0);
+    vec3 c=vCol*(0.56+0.44*k1+0.18*k2);
+    vec3 h=normalize(uL1+normalize(uEye-vPos));
+    c+=vec3(0.15)*pow(max(dot(n,h),0.0),34.0);
+    float e=1.0;
+    if(uDeriv>0.5){ vec3 d=fwidth(vBary)*uEdge; vec3 a=smoothstep(vec3(0.0),d,vBary); e=min(min(a.x,a.y),a.z); }
+    c=mix(c*0.26+vec3(0.02),c,e);
+    gl_FragColor=vec4(c,1.0);
+  }`;
+
+  function compile(t,s){const sh=gl.createShader(t);gl.shaderSource(sh,s);gl.compileShader(sh);return sh;}
+  const prog=gl.createProgram();
+  gl.attachShader(prog,compile(gl.VERTEX_SHADER,VS));
+  gl.attachShader(prog,compile(gl.FRAGMENT_SHADER,FS));
+  ['aPos','aNrm','aCol','aBary'].forEach((n,i)=>gl.bindAttribLocation(prog,i,n));
+  gl.linkProgram(prog); gl.useProgram(prog);
+  const U={};
+  ['uProj','uView','uLightW','uMode','uEdge','uDeriv','uL1','uL2','uEye'].forEach(n=>U[n]=gl.getUniformLocation(prog,n));
+  gl.enable(gl.DEPTH_TEST); gl.enable(gl.CULL_FACE); gl.enableVertexAttribArray(0);
+
+  class Part{
+    constructor(){this.v=[];this.l=[];this.nTri=0;this.nLine=0;this.shadow=true;}
+    tri(a,b,c,na,nb,nc,col,hide){
+      const B=[[1,0,0],[0,1,0],[0,0,1]];
+      if(hide===3){B[0]=B[1]=B[2]=[1,1,1];}
+      else if(hide>=0){B[0][hide]=B[1][hide]=B[2][hide]=1;}
+      const P=[a,b,c],N=[na,nb,nc];
+      for(let i=0;i<3;i++) this.v.push(...P[i],...N[i],...col,...B[i]);
+      this.nTri++;
+    }
+    quad(a,b,c,d,out,col){
+      let n=cross(sub(b,a),sub(c,a));
+      if(dot(n,out)<0){[a,b,c,d]=[d,c,b,a];n=mul(n,-1);}
+      n=norm(n);
+      this.tri(a,b,c,n,n,n,col,1); this.tri(a,c,d,n,n,n,col,2);
+    }
+    prism8(p,col){
+      const c=p.reduce((acc,v)=>add(acc,v),[0,0,0]).map(x=>x/8);
+      const faces=[[0,1,2,3],[4,5,6,7],[0,4,7,3],[1,5,6,2],[3,2,6,7],[0,1,5,4]];
+      for(const [i,j,k,m] of faces){
+        const fc=mul(add(add(p[i],p[j]),add(p[k],p[m])),0.25);
+        this.quad(p[i],p[j],p[k],p[m],sub(fc,c),col);
+      }
+    }
+    box(c,h,col){
+      const [cx,cy,cz]=c,[hx,hy,hz]=h;
+      this.prism8([
+        [cx-hx,cy-hy,cz-hz],[cx+hx,cy-hy,cz-hz],[cx+hx,cy+hy,cz-hz],[cx-hx,cy+hy,cz-hz],
+        [cx-hx,cy-hy,cz+hz],[cx+hx,cy-hy,cz+hz],[cx+hx,cy+hy,cz+hz],[cx-hx,cy+hy,cz+hz]
+      ],col);
+    }
+    bar(a,b,t,col){
+      const d=sub(b,a),L=len(d); if(L<1e-6)return;
+      const az=mul(d,1/L),ref=Math.abs(az[1])<0.9?[0,1,0]:[1,0,0],ax=norm(cross(ref,az)),ay=cross(az,ax);
+      const v=[];
+      for(const k of [-1,1]) for(const [i,j] of [[-1,-1],[1,-1],[1,1],[-1,1]])
+        v.push(add(mix(a,b,0.5),add(mul(ax,t/2*i),add(mul(ay,t/2*j),mul(az,L/2*k)))));
+      this.prism8(v,col);
+    }
+    cyl(p0,p1,r,col,seg,capCol){
+      seg=seg||18;
+      const az=norm(sub(p1,p0)),ref=Math.abs(az[1])<0.9?[0,1,0]:[1,0,0],ax=norm(cross(ref,az)),ay=cross(az,ax);
+      const ring=p=>{const arr=[];for(let i=0;i<=seg;i++){const t=i/seg*2*Math.PI,n=add(mul(ax,Math.cos(t)),mul(ay,Math.sin(t)));arr.push([add(p,mul(n,r)),n]);}return arr;};
+      const A=ring(p0),B=ring(p1),n0=mul(az,-1),cc=capCol||col;
+      for(let i=0;i<seg;i++){
+        const a0=A[i],a1=A[i+1],b0=B[i],b1=B[i+1];
+        this.tri(a0[0],a1[0],b1[0],a0[1],a1[1],b1[1],col,3);
+        this.tri(a0[0],b1[0],b0[0],a0[1],b1[1],b0[1],col,3);
+        this.tri(p0,a1[0],a0[0],n0,n0,n0,cc,3);
+        this.tri(p1,b0[0],b1[0],az,az,az,cc,3);
+      }
+    }
+    sph(c,r,col){
+      const seg=14,rings=8;
+      const pt=(i,j)=>{const ph=j/rings*Math.PI,th=i/seg*2*Math.PI,n=[Math.sin(ph)*Math.cos(th),Math.cos(ph),Math.sin(ph)*Math.sin(th)];return [add(c,mul(n,r)),n];};
+      for(let j=0;j<rings;j++) for(let i=0;i<seg;i++){
+        const a=pt(i,j),b=pt(i+1,j),cc=pt(i+1,j+1),d=pt(i,j+1);
+        const out=add(a[1],add(b[1],add(cc[1],d[1])));
+        if(j>0){
+          const n=cross(sub(a[0],b[0]),sub(a[0],cc[0]));
+          if(len(n)>1e-12){if(dot(n,out)<0)this.tri(a[0],cc[0],b[0],a[1],cc[1],b[1],col,3);else this.tri(a[0],b[0],cc[0],a[1],b[1],cc[1],col,3);}
+        }
+        if(j<rings-1){
+          const n=cross(sub(a[0],cc[0]),sub(a[0],d[0]));
+          if(len(n)>1e-12){if(dot(n,out)<0)this.tri(a[0],d[0],cc[0],a[1],d[1],cc[1],col,3);else this.tri(a[0],cc[0],d[0],a[1],cc[1],d[1],col,3);}
+        }
+      }
+    }
+    line(a,b,col){this.l.push(...a,...col,...b,...col);}
+    finalize(){
+      if(this.v.length){this.tb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,this.tb);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(this.v),gl.STATIC_DRAW);}
+      this.nLine=this.l.length/6;
+      if(this.l.length){this.lb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,this.lb);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(this.l),gl.STATIC_DRAW);}
+      this.v=this.l=null;
+    }
+  }
+
+  const C={
+    tube:hex('#3b82f6'),
+    rail:hex('#94a3b8'),
+    cap:hex('#1e293b'),
+    sheet:hex('#d6d3cb'),
+    angle:hex('#ea580c'),
+    flat:hex('#eab308'),
+    rebar:hex('#9333ea'),
+    porch:hex('#c8c3b8'),
+    door:hex('#78593c'),
+    wall:hex('#ebe3cf')
+  };
+
+  // Новые параметры лестницы:
+  // Ширина марша = 1300 мм (просвет между крайними косоурами = 1200 мм)
+  // Общая высота H = 900 мм (6 ступеней по 150 мм), ширина проступи = 300 мм (длина 6×300 = 1800 мм)
+  const H=0.90, RIS=0.15, TRD=0.30, NT=6;
+  const K=RIS/TRD;                        // 150 / 300 = 0.500 (угол 26.57°)
+  const TH=Math.atan(K), COS=Math.cos(TH);
+  const SV=0.05/COS;                      // вертикальный срез трубы 50x50 = 55.9 мм
+  const RVGP=0.0423/2;                    // ВГП Ду 32x2.8 -> наружный Ø42.3 мм (радиус 21.15 мм)
+
+  const ySideTop=z=>0.896-K*z;            // верх крайних косоуров (при z=0 -> 896 мм, под лист 6-й ступени)
+  const ySideBot=z=>ySideTop(z)-SV;
+  const yMidTop=z=>0.856-K*z;             // верх центрального косоура (ровно под задними рёбрами 40x4 всех ступеней)
+  const yMidBot=z=>yMidTop(z)-SV;
+
+  const frame=new Part(), deck=new Part(), porch=new Part(), ground=new Part(), dims=new Part();
+  porch.shadow=false; ground.shadow=false; dims.shadow=false;
+
+  // 1. Три косоура 50x50x3 (2 крайних + 1 средний для жёсткости пролёта 1300 мм)
+  const zSideTop=(0.896-0.004)/K;         // 1.784 м
+  const zSideToe=(0.896-SV-0.004)/K;      // 1.672 м
+  for(const s of [-1,1]){
+    const xi=s<0?-0.650:0.600, xo=s<0?-0.600:0.650, xc=s*0.625;
+    frame.prism8([
+      [xi,ySideBot(0),0],[xo,ySideBot(0),0],[xo,ySideTop(0),0],[xi,ySideTop(0),0],
+      [xi,0.004,zSideToe],[xo,0.004,zSideToe],[xo,0.004,zSideTop],[xi,0.004,zSideTop]
+    ],C.tube);
+    // Пятка под крайним косоуром, под средней стойкой и под задней опорой у крыльца (полоса 40x4)
+    frame.box([xc,0.002,1.72],[0.020,0.002,0.150],C.flat);
+    frame.box([xc,0.002,0.90],[0.020,0.002,0.130],C.flat);
+    frame.box([xc,0.002,0.125],[0.020,0.002,0.125],C.flat);
+    // Штыри в грунт Ø12x400 и штырь в крыльцо Ø12x200
+    frame.cyl([xc,-0.12,1.72],[xc,0.012,1.72],0.006,C.rebar,10);
+    frame.cyl([xc,-0.12,0.90],[xc,0.012,0.90],0.006,C.rebar,10);
+    frame.cyl([xc,-0.12,0.125],[xc,0.012,0.125],0.006,C.rebar,10);
+    frame.cyl([xc,0.868,-0.09],[xc,0.868,0.02],0.007,C.rebar,10);
+  }
+
+  // Центральный (3-й) косоур 50x50x3 по оси X = 0
+  const zMidTop=(0.856-0.004)/K;          // 1.704 м
+  const zMidToe=(0.856-SV-0.004)/K;       // 1.592 м
+  frame.prism8([
+    [-0.025,yMidBot(0),0],[0.025,yMidBot(0),0],[0.025,yMidTop(0),0],[-0.025,yMidTop(0),0],
+    [-0.025,0.004,zMidToe],[0.025,0.004,zMidToe],[0.025,0.004,zMidTop],[-0.025,0.004,zMidTop]
+  ],C.tube);
+  frame.box([0,0.002,1.68],[0.020,0.002,0.160],C.flat);
+  frame.box([0,0.002,0.90],[0.020,0.002,0.130],C.flat);
+  frame.box([0,0.002,0.125],[0.020,0.002,0.125],C.flat);
+  frame.cyl([0,-0.12,1.68],[0,0.012,1.68],0.006,C.rebar,10);
+  frame.cyl([0,-0.12,0.90],[0,0.012,0.90],0.006,C.rebar,10);
+  frame.cyl([0,-0.12,0.125],[0,0.012,0.125],0.006,C.rebar,10);
+  frame.cyl([0,0.828,-0.09],[0,0.828,0.02],0.007,C.rebar,10);
+  // Средняя подпорка центрального косоура на z = 0.900
+  frame.prism8([
+    [-0.025,0.004,0.875],[0.025,0.004,0.875],[0.025,yMidBot(0.875),0.875],[-0.025,yMidBot(0.875),0.875],
+    [-0.025,0.004,0.925],[0.025,0.004,0.925],[0.025,yMidBot(0.925),0.925],[-0.025,yMidBot(0.925),0.925]
+  ],C.tube);
+  // Задняя опорная нога центрального косоура у крыльца (z = 0..0.050, высота ~800 мм)
+  frame.prism8([
+    [-0.025,0.004,0.000],[0.025,0.004,0.000],[0.025,yMidBot(0.000),0.000],[-0.025,yMidBot(0.000),0.000],
+    [-0.025,0.004,0.050],[0.025,0.004,0.050],[0.025,yMidBot(0.050),0.050],[-0.025,yMidBot(0.050),0.050]
+  ],C.tube);
+
+  // 2. Шесть ступеней (высота ступени 150 мм: 150, 300, 450, 600, 750, 900 мм; проступь 300 мм)
+  for(let k=1;k<=NT;k++){
+    const y=RIS*k;
+    const z0=(NT-k)*TRD;                  // задний край проступи (1.50 ... 0.00)
+    const z1=z0+TRD;                      // передний край проступи (1.80 ... 0.30)
+    const zc=(z0+z1)/2;
+
+    // Боковые уголки 50x50x4 (300 мм) у крайних косоуров
+    for(const s of [-1,1]){
+      frame.box([s*0.598,y-0.029,zc],[0.002,0.025,0.150],C.angle);
+      frame.box([s*0.573,y-0.006,zc],[0.023,0.002,0.150],C.angle);
+
+      // Передние кобылки 50x50x3 на крайних косоурах (для k=2,3,5,6; k=1 и k=4 приварены прямо к передней и средней стойкам!)
+      if(k!==1 && k!==4){
+        const xi=s<0?-0.650:0.600, xo=s<0?-0.600:0.650;
+        const za=z1-0.050, zb=z1;
+        frame.prism8([
+          [xi,ySideTop(za),za],[xo,ySideTop(za),za],[xo,y-0.004,za],[xi,y-0.004,za],
+          [xi,ySideTop(zb),zb],[xo,ySideTop(zb),zb],[xo,y-0.004,zb],[xi,y-0.004,zb]
+        ],C.tube);
+      }
+    }
+
+    // Передний уголок 50x50x4 (1192 мм)
+    frame.box([0,y-0.029,z1-0.002],[0.596,0.025,0.002],C.angle);
+    frame.box([0,y-0.006,z1-0.027],[0.596,0.002,0.023],C.angle);
+
+    // Задняя планка — полоса 40x4 (1192 мм) НА РЕБРО
+    frame.box([0,y-0.024,z0+0.002],[0.596,0.020,0.002],C.flat);
+
+    // Кобылка 50x50x3 на центральном косоуре под передним уголком каждой ступени
+    const zaM=z1-0.050, zbM=z1;
+    if(k===1){
+      frame.box([0,(0.004+(y-0.054))/2,z1-0.025],[0.025,(y-0.054-0.004)/2,0.025],C.tube);
+    } else {
+      frame.prism8([
+        [-0.025,yMidTop(zaM),zaM],[0.025,yMidTop(zaM),zaM],[0.025,y-0.054,zaM],[-0.025,y-0.054,zaM],
+        [-0.025,yMidTop(zbM),zbM],[0.025,yMidTop(zbM),zbM],[0.025,y-0.054,zbM],[-0.025,y-0.054,zbM]
+      ],C.tube);
+    }
+
+    // Лист рифлёный 4 мм (1196 x 297 мм)
+    deck.box([0,y-0.002,zc],[0.598,0.002,0.1485],C.sheet);
+  }
+
+  // 3. Стойки ограждения (50x50x3) и поручни из трубы ВГП Ду 32x2.8 (наружный Ø42.3 мм)
+  const yRailLine=z=>z<=0.300?0.900:(1.050-K*z);
+  for(const s of [-1,1]){
+    const xi=s<0?-0.650:0.600, xo=s<0?-0.600:0.650, xp=s*0.625;
+
+    // Задняя стойка у крыльца (z = 0.025): идёт ОТ ЗЕМЛИ до верхнего поручня (самонесущая опора)
+    frame.prism8([
+      [xi,0.004,0.000],[xo,0.004,0.000],[xo,ySideBot(0.000),0.000],[xi,ySideBot(0.000),0.000],
+      [xi,0.004,0.050],[xo,0.004,0.050],[xo,ySideBot(0.050),0.050],[xi,ySideBot(0.050),0.050]
+    ],C.tube);
+    frame.prism8([
+      [xi,ySideTop(0.000),0.000],[xo,ySideTop(0.000),0.000],[xo,1.800-RVGP,0.000],[xi,1.800-RVGP,0.000],
+      [xi,ySideTop(0.050),0.050],[xo,ySideTop(0.050),0.050],[xo,1.800-RVGP,0.050],[xi,1.800-RVGP,0.050]
+    ],C.tube);
+
+    // Средняя стойка (z = 0.900): идёт ОТ ЗЕМЛИ сквозь косоур до верхнего поручня (убирает прогиб косоура!)
+    frame.prism8([
+      [xi,0.004,0.875],[xo,0.004,0.875],[xo,ySideBot(0.875),0.875],[xi,ySideBot(0.875),0.875],
+      [xi,0.004,0.925],[xo,0.004,0.925],[xo,ySideBot(0.925),0.925],[xi,ySideBot(0.925),0.925]
+    ],C.tube);
+    frame.prism8([
+      [xi,ySideTop(0.875),0.875],[xo,ySideTop(0.875),0.875],[xo,yRailLine(0.875)+0.90-RVGP,0.875],[xi,yRailLine(0.875)+0.90-RVGP,0.875],
+      [xi,ySideTop(0.925),0.925],[xo,ySideTop(0.925),0.925],[xo,yRailLine(0.925)+0.90-RVGP,0.925],[xi,yRailLine(0.925)+0.90-RVGP,0.925]
+    ],C.tube);
+
+    // Передняя стойка (z = 1.775): от подложки до верхнего поручня
+    frame.prism8([
+      [xi,0.004,1.750],[xo,0.004,1.750],[xo,yRailLine(1.750)+0.90-RVGP,1.750],[xi,yRailLine(1.750)+0.90-RVGP,1.750],
+      [xi,0.004,1.800],[xo,0.004,1.800],[xo,yRailLine(1.800)+0.90-RVGP,1.800],[xi,yRailLine(1.800)+0.90-RVGP,1.800]
+    ],C.tube);
+
+    // Поручни ВГП Ду 32x2.8 (Ø42.3 мм) на уровнях 900 мм и 700 мм: наклонный марш + гориз. полка 300 мм наверху
+    for(const [lv,xPos] of [[0.90,xp],[0.70,s*(0.600-RVGP)]]){
+      const pTop=[xPos,0.900+lv,-0.015];
+      const pBend=[xPos,0.900+lv,0.300];
+      const pBot=[xPos,(1.050-K*1.825)+lv,1.825];
+      frame.cyl(pTop,pBend,RVGP,C.rail,18,C.cap);
+      frame.sph(pBend,RVGP,C.rail);
+      frame.cyl(pBend,pBot,RVGP,C.rail,18,C.cap);
+    }
+
+    // 3 ряда арматуры Ø12 вплотную к внутренней грани стоек
+    const xReb=s*(0.600-0.006);
+    for(const h of [0.16,0.34,0.52]){
+      const rTop=[xReb,0.900+h,0.010];
+      const rBend=[xReb,0.900+h,0.300];
+      const rBot=[xReb,(1.050-K*1.790)+h,1.790];
+      frame.cyl(rTop,rBend,0.006,C.rebar,10);
+      frame.sph(rBend,0.006,C.rebar);
+      frame.cyl(rBend,rBot,0.006,C.rebar,10);
+    }
+  }
+
+  // 4. Крыльцо высотой 900 мм и стена с входной дверью
+  porch.box([0,H/2,-0.50],[0.95,H/2,0.50],C.porch);
+  porch.box([0,1.55,-1.04],[0.95,0.65,0.04],C.wall);
+  porch.box([0,1.50,-0.995],[0.52,0.60,0.01],C.door);
+
+  // 5. Наглядные выносные размерные линии (все запрошенные размеры!)
+  const labelItems=[];
+  function addDim(a,b,tick,txt,dx,dy,accent){
+    const dc=accent?[0.15,0.38,0.88]:[0.25,0.32,0.42];
+    dims.bar(a,b,0.006,dc);
+    dims.bar(sub(a,mul(tick,0.045)),add(a,mul(tick,0.045)),0.006,dc);
+    dims.bar(sub(b,mul(tick,0.045)),add(b,mul(tick,0.045)),0.006,dc);
+    const el=document.createElement('div');
+    el.className='dim-tag'+(accent?' accent':'');
+    el.textContent=txt;
+    document.getElementById('labels').appendChild(el);
+    labelItems.push({p:mix(a,b,0.5),el,dx:dx||0,dy:dy||0});
+  }
+  // Ширина марша 1300 мм
+  addDim([-0.65,0.01,2.02],[0.65,0.01,2.02],[0,0,1],'Ширина марша 1300 мм',0,14,true);
+  // Ширина ступени (проступь) 300 мм — прямо на 2-й ступени
+  addDim([-0.22,0.308,1.20],[-0.22,0.308,1.50],[1,0,0],'Ступень 300 мм',0,-14,true);
+  // Высота ступени 150 мм — на подъёме 1-й ступени
+  addDim([0.24,0.00,1.83],[0.24,0.15,1.83],[1,0,0],'Высота 150 мм',38,0,true);
+  // Общая высота 900 мм (6 × 150)
+  addDim([-0.82,0,0],[-0.82,H,0],[1,0,0],'H = 900 мм (6×150)',-46,0,true);
+  // Общий вылет 1800 мм (6 × 300)
+  addDim([-0.82,0.01,0],[-0.82,0.01,1.80],[1,0,0],'6 × 300 = 1800 мм',-36,14,false);
+  // Высота поручней 900 / 700
+  addDim([0.76,0.15,1.78],[0.76,1.05,1.78],[1,0,0],'Поручни 900 / 700',44,0,false);
+
+  function rebuildGround(isDark){
+    ground.v=[]; ground.l=[]; ground.nTri=0; ground.nLine=0;
+    const gc=isDark?[0.13,0.15,0.19]:[0.92,0.94,0.96];
+    const lc1=isDark?[0.22,0.26,0.32]:[0.80,0.84,0.88];
+    const lc2=isDark?[0.28,0.33,0.40]:[0.70,0.75,0.81];
+    ground.quad([-3.5,0,-2.2],[3.5,0,-2.2],[3.5,0,4.0],[-3.5,0,4.0],[0,1,0],gc);
+    for(let x=-3;x<=3.001;x+=0.5) ground.line([x,0.001,-1.5],[x,0.001,3.0],Math.round(x*2)%2===0?lc2:lc1);
+    for(let z=-1.5;z<=3.001;z+=0.5) ground.line([-3,0.001,z],[3,0.001,z],Math.round(z*2)%2===0?lc2:lc1);
+    ground.finalize();
+  }
+
+  frame.finalize(); deck.finalize(); porch.finalize(); dims.finalize();
+
+  let isDark=false;
+  function syncTheme(){
+    const bg='rgb(245, 247, 250)';
+    const m=bg.match(/\d+/g);
+    isDark=m?(+m[0]*0.299 + +m[1]*0.587 + +m[2]*0.114)<128:false;
+    if(isDark) gl.clearColor(0.10,0.12,0.15,1);
+    else gl.clearColor(0.94,0.96,0.98,1);
+    rebuildGround(isDark);
+    dirty=true;
+  }
+
+  const state={deck:true,porch:true,dims:true};
+  const cam={t:[0,0.62,0.82],r:3.95,th:37*Math.PI/180,ph:23*Math.PI/180};
+  const presets={
+    iso:  {t:[0,0.62,0.82], r:3.95, th:37, ph:23, deck:true,  porch:true,  dims:true},
+    frame:{t:[0,0.56,0.88], r:3.55, th:34, ph:24, deck:false, porch:false, dims:true},
+    side: {t:[0,0.60,0.88], r:3.75, th:88, ph:7,  deck:true,  porch:true,  dims:true},
+    front:{t:[0,0.62,0.95], r:3.45, th:6,  ph:18, deck:true,  porch:true,  dims:true}
+  };
+
+  let anim=null, dirty=true, vw=1, vh=1, dpr=1;
+  const vbtns=[...document.querySelectorAll('.vbtn')];
+  function setActiveBtn(name){
+    vbtns.forEach(b=>{
+      const on=b.dataset.view===name;
+      b.classList.toggle('active', on);
+    });
+  }
+  vbtns.forEach(b=>b.onclick=()=>{
+    const k=b.dataset.view, p=presets[k];
+    setActiveBtn(k);
+    state.deck=p.deck; state.porch=p.porch; state.dims=p.dims;
+    document.getElementById('chkDeck').checked=state.deck;
+    document.getElementById('chkPorch').checked=state.porch;
+    document.getElementById('chkDims').checked=state.dims;
+    anim={from:{t:cam.t.slice(),r:cam.r,th:cam.th,ph:cam.ph},to:{t:p.t.slice(),r:p.r,th:p.th*Math.PI/180,ph:p.ph*Math.PI/180},t0:performance.now(),dur:450};
+    dirty=true;
+  });
+  document.getElementById('chkDeck').onchange=e=>{state.deck=e.target.checked;dirty=true;};
+  document.getElementById('chkPorch').onchange=e=>{state.porch=e.target.checked;dirty=true;};
+  document.getElementById('chkDims').onchange=e=>{state.dims=e.target.checked;dirty=true;};
+
+  function persp(fov,asp,n,f){const t=1/Math.tan(fov/2);return [t/asp,0,0,0, 0,t,0,0, 0,0,(f+n)/(n-f),-1, 0,0,2*f*n/(n-f),0];}
+  function lookAt(e,c,up){
+    const z=norm(sub(e,c)),x=norm(cross(up,z)),y=cross(z,x);
+    return [x[0],y[0],z[0],0, x[1],y[1],z[1],0, x[2],y[2],z[2],0, -dot(x,e),-dot(y,e),-dot(z,e),1];
+  }
+  function bindTri(p){
+    gl.bindBuffer(gl.ARRAY_BUFFER,p.tb);
+    gl.enableVertexAttribArray(1); gl.enableVertexAttribArray(2); gl.enableVertexAttribArray(3);
+    gl.vertexAttribPointer(0,3,gl.FLOAT,false,48,0);
+    gl.vertexAttribPointer(1,3,gl.FLOAT,false,48,12);
+    gl.vertexAttribPointer(2,3,gl.FLOAT,false,48,24);
+    gl.vertexAttribPointer(3,3,gl.FLOAT,false,48,36);
+  }
+  function bindLine(p){
+    gl.bindBuffer(gl.ARRAY_BUFFER,p.lb);
+    gl.enableVertexAttribArray(2);
+    gl.vertexAttribPointer(0,3,gl.FLOAT,false,24,0);
+    gl.vertexAttribPointer(2,3,gl.FLOAT,false,24,12);
+    gl.disableVertexAttribArray(1); gl.vertexAttrib3f(1,0,1,0);
+    gl.disableVertexAttribArray(3); gl.vertexAttrib3f(3,1,1,1);
+  }
+
+  const L1=norm([0.42,1.0,0.38]), L2=norm([-0.35,0.45,0.85]);
+  function resize(){
+    dpr=Math.min(window.devicePixelRatio||1,2);
+    vw=canvas.clientWidth||320; vh=canvas.clientHeight||340;
+    canvas.width=Math.round(vw*dpr); canvas.height=Math.round(vh*dpr);
+    dirty=true;
+  }
+
+  function draw(){
+    gl.viewport(0,0,canvas.width,canvas.height);
+    gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT|gl.STENCIL_BUFFER_BIT);
+    const fit=vw/vh<1.30?1.30/(vw/vh):1;
+    const r=cam.r*fit;
+    const eye=add(cam.t,[r*Math.cos(cam.ph)*Math.sin(cam.th), r*Math.sin(cam.ph), r*Math.cos(cam.ph)*Math.cos(cam.th)]);
+    const Vm=lookAt(eye,cam.t,[0,1,0]);
+    const Pm=persp(40*Math.PI/180,vw/vh,0.08,80);
+    const VP=new Array(16);
+    for(let c=0;c<4;c++) for(let rw=0;rw<4;rw++){let s=0;for(let k=0;k<4;k++) s+=Pm[k*4+rw]*Vm[c*4+k]; VP[c*4+rw]=s;}
+
+    gl.uniformMatrix4fv(U.uProj,false,Pm); gl.uniformMatrix4fv(U.uView,false,Vm);
+    gl.uniform3fv(U.uLightW,L1); gl.uniform3fv(U.uL1,L1); gl.uniform3fv(U.uL2,L2); gl.uniform3fv(U.uEye,eye);
+    gl.uniform1f(U.uDeriv,extDeriv?1:0); gl.uniform1f(U.uEdge,1.15*dpr);
+
+    const vis=[frame];
+    if(state.deck) vis.push(deck);
+    if(state.porch) vis.push(porch);
+    if(state.dims) vis.push(dims);
+
+    gl.uniform1f(U.uMode,0);
+    bindTri(ground); gl.drawArrays(gl.TRIANGLES,0,ground.nTri*3);
+    gl.uniform1f(U.uMode,1);
+    bindLine(ground); gl.drawArrays(gl.LINES,0,ground.nLine);
+
+    gl.uniform1f(U.uMode,2);
+    gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE);
+    gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
+    gl.enable(gl.STENCIL_TEST); gl.stencilFunc(gl.EQUAL,0,0xff); gl.stencilOp(gl.KEEP,gl.KEEP,gl.REPLACE);
+    gl.depthMask(false);
+    for(const p of vis) if(p.shadow&&p.nTri){bindTri(p); gl.drawArrays(gl.TRIANGLES,0,p.nTri*3);}
+    gl.depthMask(true); gl.disable(gl.STENCIL_TEST); gl.disable(gl.BLEND);
+    gl.enable(gl.DEPTH_TEST); gl.enable(gl.CULL_FACE);
+
+    gl.uniform1f(U.uMode,0);
+    for(const p of vis) if(p.nTri){bindTri(p); gl.drawArrays(gl.TRIANGLES,0,p.nTri*3);}
+
+    for(const it of labelItems){
+      if(!state.dims){it.el.style.display='none';continue;}
+      const [x,y,z]=it.p;
+      const w=VP[3]*x+VP[7]*y+VP[11]*z+VP[15];
+      const sx=(VP[0]*x+VP[4]*y+VP[8]*z+VP[12])/w;
+      const sy=(VP[1]*x+VP[5]*y+VP[9]*z+VP[13])/w;
+      if(w<=0.1||sx<-1.1||sx>1.1||sy<-1.1||sy>1.1){it.el.style.display='none';continue;}
+      it.el.style.display='block';
+      it.el.style.left=((sx+1)*0.5*vw+it.dx)+'px';
+      it.el.style.top=((1-sy)*0.5*vh+it.dy)+'px';
+    }
+  }
+
+  function loop(now){
+    if(anim){
+      const k=Math.min(1,(now-anim.t0)/anim.dur), e=1-Math.pow(1-k,3);
+      cam.t=mix(anim.from.t,anim.to.t,e);
+      cam.r=anim.from.r+(anim.to.r-anim.from.r)*e;
+      cam.th=anim.from.th+(anim.to.th-anim.from.th)*e;
+      cam.ph=anim.from.ph+(anim.to.ph-anim.from.ph)*e;
+      if(k>=1) anim=null;
+      dirty=true;
+    }
+    if(dirty){draw();dirty=false;}
+    requestAnimationFrame(loop);
+  }
+
+  const ptrs=new Map(); let pinch=0;
+  function pan(dx,dy){
+    const f=[-Math.cos(cam.ph)*Math.sin(cam.th),-Math.sin(cam.ph),-Math.cos(cam.ph)*Math.cos(cam.th)];
+    const rt=norm(cross(f,[0,1,0])), up=cross(rt,f), s=cam.r*0.0018;
+    cam.t=add(cam.t,add(mul(rt,-dx*s),mul(up,dy*s)));
+  }
+  canvas.addEventListener('pointerdown',e=>{
+    canvas.setPointerCapture(e.pointerId);
+    ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY,b:e.button});
+    canvas.classList.add('dragging');
+  });
+  canvas.addEventListener('pointermove',e=>{
+    const p=ptrs.get(e.pointerId); if(!p)return;
+    const dx=e.clientX-p.x, dy=e.clientY-p.y; p.x=e.clientX; p.y=e.clientY;
+    if(ptrs.size===2){
+      const [a,b]=[...ptrs.values()], d=Math.hypot(a.x-b.x,a.y-b.y);
+      if(pinch) cam.r=Math.min(12,Math.max(0.8,cam.r*pinch/d));
+      pinch=d;
+    } else if(p.b===2||e.shiftKey||e.ctrlKey){
+      pan(dx,dy);
+    } else {
+      cam.th-=dx*0.007;
+      cam.ph=Math.min(1.48,Math.max(-0.05,cam.ph+dy*0.007));
+    }
+    anim=null; dirty=true;
+  });
+  const upPtr=e=>{ptrs.delete(e.pointerId);pinch=0;if(!ptrs.size)canvas.classList.remove('dragging');};
+  canvas.addEventListener('pointerup',upPtr);
+  canvas.addEventListener('pointercancel',upPtr);
+  canvas.addEventListener('contextmenu',e=>e.preventDefault());
+  canvas.addEventListener('wheel',e=>{
+    e.preventDefault(); anim=null;
+    cam.r=Math.min(12,Math.max(0.8,cam.r*Math.exp(e.deltaY*0.0012)));
+    dirty=true;
+  },{passive:false});
+
+  window.addEventListener('resize',resize);
+  window.addEventListener('themechange',syncTheme);
+  new MutationObserver(syncTheme).observe(document.documentElement,{attributes:true,attributeFilter:['class','style']});
+  resize(); syncTheme(); requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
