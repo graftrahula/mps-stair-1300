@@ -15,6 +15,14 @@
     line-height: 1.4;
     background: #fff;
   }
+  @media screen {
+    body { background: #e2e8f0; padding: 14px 10px 40px; }
+    .page { max-width: 820px; margin: 0 auto 18px; background: #fff; padding: 18px 20px; border-radius: 10px; box-shadow: 0 4px 16px rgba(15,23,42,0.10); }
+    .screen-bar { max-width: 820px; margin: 0 auto 12px; display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center; }
+    .screen-bar a, .screen-bar button { padding: 8px 14px; border-radius: 7px; font-weight: 700; font-size: 13px; text-decoration: none; cursor: pointer; border: 1px solid #cbd5e1; background: #fff; color: #0f172a; font-family: inherit; }
+    .screen-bar .btn-blue { background: #2563eb; color: #fff; border-color: #1d4ed8; }
+  }
+  @media print { .screen-bar { display: none !important; } }
   .page { page-break-after: always; }
   .page:last-child { page-break-after: auto; }
   .hdr {
